@@ -209,6 +209,17 @@ export namespace Multiplayer {
       export async function getAll(
         this: API,
         room: Room["id"] | Room,
+        query?: {
+          /** Filter FOR events BEFORE this one */
+          before?: Room.Event['id'] | Room.Event,
+          /** Filter FOR events AFTER this one */
+          after?: Room.Event['id'] | Room.Event,
+          /**
+           * From 1 to 101 events (defaults to **100**)
+           * @remarks 0 is treated as 1, anything above 101 is treated as 101
+           */
+          limit?: number
+        }
       ): Promise<{
         beatmaps: Beatmap[];
         beatmapsets: Beatmapset.WithHype[];
@@ -221,7 +232,15 @@ export namespace Multiplayer {
         users: User.WithCountry[];
       }> {
         const room_id = typeof room === "number" ? room : room.id;
-        return await this.request("get", ["rooms", room_id, "events"]);
+        const before =
+          typeof query?.before === "object" ? query.before.id : query?.before;
+        const after =
+          typeof query?.after === "object" ? query.after.id : query?.after;
+        return await this.request("get", ["rooms", room_id, "events"], {
+          before,
+          after,
+          limit: query?.limit
+        });
       }
     }
 
